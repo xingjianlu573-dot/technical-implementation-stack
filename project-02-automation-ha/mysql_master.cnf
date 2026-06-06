@@ -1,0 +1,11 @@
+[mysqld]
+user=mysql
+default-authentication-plugin=mysql_native_password
+character-set-server=utf8mb4
+
+server-id=10
+log-bin=mysql-bin
+binlog-format=ROW
+expire_logs_days=7
+bind-address=0.0.0.0
+binlog-do-db=wordpress_prod

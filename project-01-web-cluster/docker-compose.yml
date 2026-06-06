@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  nginx_lb:
+    image: nginx:alpine
+    container_name: nginx_load_balancer
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx_lb.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - cluster_backbone
+
+  web_node_1:
+    image: wordpress:latest
+    container_name: web_service_node_1
+    restart: always
+    environment:
+      WORDPRESS_DB_HOST: 192.168.10.100:3306
+      WORDPRESS_DB_USER: wp_cluster_admin
+      WORDPRESS_DB_PASSWORD: secure_cluster_password_2026
+      WORDPRESS_DB_NAME: wordpress_prod
+    volumes:
+      - wordpress_nfs_shared:/var/www/html
+    networks:
+      - cluster_backbone
+
+  web_node_2:
+    image: wordpress:latest
+    container_name: web_service_node_2
+    restart: always
+    environment:
+      WORDPRESS_DB_HOST: 192.168.10.100:3306
+      WORDPRESS_DB_USER: wp_cluster_admin
+      WORDPRESS_DB_PASSWORD: secure_cluster_password_2026
+      WORDPRESS_DB_NAME: wordpress_prod
+    volumes:
+      - wordpress_nfs_shared:/var/www/html
+    networks:
+      - cluster_backbone
+
+volumes:
+  wordpress_nfs_shared:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "addr=192.168.10.250,rw,nolock,hard,nfsvers=4"
+      device: ":/data/nfs/wordpress_prod"
+
+networks:
+  cluster_backbone:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

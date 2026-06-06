@@ -1,0 +1,11 @@
+[mysqld]
+user=mysql
+default-authentication-plugin=mysql_native_password
+character-set-server=utf8mb4
+
+server-id=20
+log-bin=mysql-bin
+relay-log=mysql-relay-bin
+read-only=1
+bind-address=0.0.0.0
+replicate-do-db=wordpress_prod

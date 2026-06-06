@@ -1,0 +1,33 @@
+sysname HQ-Edge-Router
+
+acl number 3100
+ rule 5 permit ip source 192.168.0.0 0.0.255.255 destination 172.16.0.0 0.0.255.255
+
+acl number 2000
+ rule 5 deny ip source 192.168.0.0 0.0.255.255 destination 172.16.0.0 0.0.255.255
+ rule 10 permit ip source 192.168.0.0 0.0.255.255
+
+interface GigabitEthernet0/0/0
+ ip address 202.100.1.1 255.255.255.0
+ nat outbound 2000
+ nat server protocol tcp global 202.100.1.1 18040 inside 192.168.10.100 443
+
+crypto ike proposal 10
+ encryption-algorithm aes-cbc-256
+ authentication-algorithm sha2-256
+
+crypto ike peer branch_peer v2
+ ike-proposal 10
+ pre-shared-key cipher secure_vpn_key_2026
+ remote-address 202.100.2.1
+
+crypto ipsec proposal ipsec_prop
+ transform-set esp-aes256-sha256
+
+crypto ipsec policy vpn_policy 10 isakmp
+ ike-peer branch_peer
+ proposal ipsec_prop
+ match acl 3100
+
+interface GigabitEthernet0/0/0
+ ipsec policy vpn_policy
